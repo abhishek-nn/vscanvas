@@ -95,3 +95,6 @@ function getHtml(webview: vscode.Webview, extensionUri: vscode.Uri) {
 }
 // This method is called when your extension is deactivated
 export function deactivate() {}
+
+
+npm run watch
