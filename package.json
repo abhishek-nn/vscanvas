@@ -9,13 +9,24 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onCommand:canvas.open",
+    "onCommand:canvas.addSnippet"
+  ],
   "main": "./dist/extension.js",
   "contributes": {
     "commands": [
       {
         "command": "vscanvas.helloWorld",
         "title": "Hello World"
+      },
+      {
+        "command": "canvas.open",
+        "title": "Open Code Canvas"
+      },
+      {
+        "command": "canvas.addSnippet",
+        "title": "Add Selection to Canvas"
       }
     ]
   },

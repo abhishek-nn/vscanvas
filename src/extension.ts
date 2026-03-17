@@ -2,6 +2,7 @@
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
 
+let currentPanel: vscode.WebviewPanel | undefined;
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
@@ -20,7 +21,77 @@ export function activate(context: vscode.ExtensionContext) {
 	});
 
 	context.subscriptions.push(disposable);
-}
 
+	  // Open Canvas
+  context.subscriptions.push(
+    vscode.commands.registerCommand('canvas.open', () => {
+
+      currentPanel = vscode.window.createWebviewPanel(
+        'canvas',
+        'Code Canvas',
+        vscode.ViewColumn.One,
+        {
+          enableScripts: true,
+          localResourceRoots: [
+            vscode.Uri.joinPath(context.extensionUri, 'media')
+          ]
+        }
+      );
+
+      currentPanel.webview.html = getHtml(currentPanel.webview, context.extensionUri);
+
+      // Listen to messages from webview
+      currentPanel.webview.onDidReceiveMessage(async (msg) => {
+
+        if (msg.type === 'openFile') {
+          const doc = await vscode.workspace.openTextDocument(msg.path);
+          vscode.window.showTextDocument(doc);
+        }
+
+      });
+
+    })
+  );
+
+  // Add Snippet from editor
+  context.subscriptions.push(
+    vscode.commands.registerCommand('canvas.addSnippet', async () => {
+
+      if (!currentPanel) {
+        vscode.window.showErrorMessage("Open canvas first");
+        return;
+      }
+
+      const editor = vscode.window.activeTextEditor;
+      if (!editor) return;
+
+      const selection = editor.selection;
+      const code = editor.document.getText(selection);
+
+      currentPanel.webview.postMessage({
+        type: 'snippet',
+        code,
+        file: editor.document.uri.fsPath
+      });
+
+    })
+  );
+}
+function getHtml(webview: vscode.Webview, extensionUri: vscode.Uri) {
+
+  const scriptUri = webview.asWebviewUri(
+    vscode.Uri.joinPath(extensionUri, 'media', 'main.js')
+  );
+
+  return `
+  <!DOCTYPE html>
+  <html>
+  <body style="margin:0;padding:0;overflow:hidden;background:#1e1e1e;">
+    <canvas id="canvas"></canvas>
+    <script src="${scriptUri}"></script>
+  </body>
+  </html>
+  `;
+}
 // This method is called when your extension is deactivated
 export function deactivate() {}
