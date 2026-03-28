@@ -33,7 +33,7 @@ function draw() {
 // Receive messages from extension
 window.addEventListener("message", (event) => {
   const msg = event.data;
-
+	console.log("Received message:", msg);
   if (msg.type === "snippet") {
     nodes.push({
       x: 100 + nodes.length * 40,
