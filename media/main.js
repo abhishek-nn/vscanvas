@@ -7,11 +7,13 @@ canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
 let nodes = [];
-
+console.log("Canvas initialized:", canvas);
+console.log("Context initialized:", ctx);
+console.log("Nodes array initialized:", nodes);
 // Draw function
 function draw() {
+  console.log("Drawing nodes:", nodes);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
   nodes.forEach((n) => {
     ctx.fillStyle = "#2d2d2d";
     ctx.fillRect(n.x, n.y, 300, 120);
