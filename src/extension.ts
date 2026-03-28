@@ -65,7 +65,7 @@ export function activate(context: vscode.ExtensionContext) {
       }
 
       const editor = vscode.window.activeTextEditor;
-      if (!editor) return;
+      if (!editor) {return;}
 
       const selection = editor.selection;
       const code = editor.document.getText(selection);
