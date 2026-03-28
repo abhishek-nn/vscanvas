@@ -27,6 +27,10 @@ export function activate(context: vscode.ExtensionContext) {
 	  // Open Canvas
   context.subscriptions.push(
     vscode.commands.registerCommand('canvas.open', () => {
+      if (currentPanel) {
+        currentPanel.reveal(vscode.ViewColumn.One);
+        return;
+      }
 
       currentPanel = vscode.window.createWebviewPanel(
         'canvas',
@@ -34,6 +38,7 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.ViewColumn.One,
         {
           enableScripts: true,
+          retainContextWhenHidden: true,
           localResourceRoots: [
             vscode.Uri.joinPath(context.extensionUri, 'media')
           ]
@@ -50,6 +55,10 @@ export function activate(context: vscode.ExtensionContext) {
           vscode.window.showTextDocument(doc);
         }
 
+      });
+
+      currentPanel.onDidDispose(() => {
+        currentPanel = undefined;
       });
 
     })
